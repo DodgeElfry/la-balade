@@ -1,13 +1,34 @@
 import './style.css'
-// import { setupCounter } from './counter.js'
-import './js/episode-1.js'
-import './js/episode-2.js'
-import './js/episode-3.js'
-import './js/episode-4.js'
-import './js/episode-5.js'
-import './js/episode-6.js'
-import './js/episode-7.js'
-import './js/episode-8.js'
-import './js/episode-9.js'
-import './js/episode-10.js'
-import './js/episode-11.js'
+import {
+  episode1,
+  episode2,
+  episode3,
+  episode4,
+  episode5,
+  episode6,
+  episode7,
+  episode8,
+  episode9,
+  episode10,
+  episode11,
+} from './js/app.js'
+
+const episodes = [
+  episode1,
+  episode2,
+  episode3,
+  episode4,
+  episode5,
+  episode6,
+  episode7,
+  episode8,
+  episode9,
+  episode10,
+  episode11,
+];
+
+const buttons = Array.from(document.querySelectorAll("aside button"));
+
+buttons.forEach((button, index) => {
+  button.addEventListener("click", episodes[index]);
+});
