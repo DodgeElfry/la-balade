@@ -13,6 +13,34 @@ import {
   estPair
 } from "./fonctions.js";
 
+export function demanderReponseValide(question, estValide, messageErreur) {
+  while (true) {
+    const reponse = prompt(question);
+
+    if (reponse === null) return null;
+    if (estValide(reponse)) return reponse;
+
+    const message = typeof messageErreur === "function"
+      ? messageErreur(reponse)
+      : messageErreur;
+
+    alert(message);
+  }
+}
+
+function estNombre(valeur) {
+  return valeur.trim() !== "" && !Number.isNaN(Number(valeur));
+}
+
+function estEntier(valeur) {
+  return estNombre(valeur) && Number.isInteger(Number(valeur));
+}
+
+function estNote(valeur) {
+  const note = Number(valeur);
+  return estNombre(valeur) && note >= 0 && note <= 20;
+}
+
 // ─────────────────────────────────────────────
 // Episode 1 : Donne-moi ton adresse e-mail
 // ─────────────────────────────────────────────
@@ -21,13 +49,15 @@ import {
  * Demande à l'utilisateur son adresse e-mail et valide le format.
  */
 export function episode1() {
-  const email = prompt("Entrez votre adresse e-mail :") ?? "";
+  const email = demanderReponseValide(
+    "Entrez votre adresse e-mail :",
+    validerEmail,
+    (valeur) => `Erreur : "${valeur}" n'est pas une adresse e-mail valide.`
+  );
 
-  if (validerEmail(email)) {
-    alert(`Adresse e-mail valide : ${email}`);
-  } else {
-    alert(`Erreur : "${email}" n'est pas une adresse e-mail valide.`);
-  }
+  if (email === null) return;
+
+  alert(`Adresse e-mail valide : ${email}`);
 }
 
 // ─────────────────────────────────────────────
@@ -38,14 +68,15 @@ export function episode1() {
  * Demande à l'utilisateur un mot de passe et vérifie les critères de sécurité.
  */
 export function episode2() {
-  const motDePasse = prompt("Choisissez un mot de passe :") ?? "";
-  const { valide, erreurs } = validerMotDePasse(motDePasse);
+  const motDePasse = demanderReponseValide(
+    "Choisissez un mot de passe :",
+    (valeur) => validerMotDePasse(valeur).valide,
+    (valeur) => "Mot de passe invalide :\n" + validerMotDePasse(valeur).erreurs.join("\n")
+  );
 
-  if (valide) {
-    alert("Mot de passe valide !");
-  } else {
-    alert("Mot de passe invalide :\n" + erreurs.join("\n"));
-  }
+  if (motDePasse === null) return;
+
+  alert("Mot de passe valide !");
 }
 
 // ─────────────────────────────────────────────
@@ -57,8 +88,19 @@ export function episode2() {
  * puis affiche un résumé en accordant correctement le mot "enfant".
  */
 export function episode3() {
-  const nom = prompt("Quel est votre nom ?") ?? "";
-  const nbEnfants = parseInt(prompt("Combien d'enfants avez-vous ?") ?? "0");
+  const nom = prompt("Quel est votre nom ?");
+
+  if (nom === null) return;
+
+  const nbEnfantsEntree = demanderReponseValide(
+    "Combien d'enfants avez-vous ?",
+    (valeur) => estEntier(valeur) && Number(valeur) >= 0,
+    "Erreur : veuillez entrer un nombre entier positif."
+  );
+
+  if (nbEnfantsEntree === null) return;
+
+  const nbEnfants = Number(nbEnfantsEntree);
 
   let message;
 
@@ -82,13 +124,15 @@ export function episode3() {
  * et vérifie qu'elle est au format JJ/MM/AAAA.
  */
 export function episode4() {
-  const date = prompt("Entrez votre date de naissance (JJ/MM/AAAA) :") ?? "";
+  const date = demanderReponseValide(
+    "Entrez votre date de naissance (JJ/MM/AAAA) :",
+    validerDateNaissance,
+    (valeur) => `Erreur : "${valeur}" n'est pas au format JJ/MM/AAAA.`
+  );
 
-  if (validerDateNaissance(date)) {
-    alert(`Date de naissance valide : ${date}`);
-  } else {
-    alert(`Erreur : "${date}" n'est pas au format JJ/MM/AAAA.`);
-  }
+  if (date === null) return;
+
+  alert(`Date de naissance valide : ${date}`);
 }
 
 // ─────────────────────────────────────────────
@@ -100,9 +144,23 @@ export function episode4() {
  * stocke les informations dans un objet et lui ajoute un titre (M / Mme).
  */
 export function episode5() {
-  const nom    = prompt("Entrez votre nom :") ?? "";
-  const prenom = prompt("Entrez votre prénom :") ?? "";
-  const sexe   = (prompt("Entrez votre sexe (M / F) :") ?? "").toUpperCase();
+  const nom = prompt("Entrez votre nom :");
+
+  if (nom === null) return;
+
+  const prenom = prompt("Entrez votre prénom :");
+
+  if (prenom === null) return;
+
+  const sexeEntree = demanderReponseValide(
+    "Entrez votre sexe (M / F) :",
+    (valeur) => ["M", "F"].includes(valeur.toUpperCase()),
+    "Erreur : veuillez entrer M ou F."
+  );
+
+  if (sexeEntree === null) return;
+
+  const sexe = sexeEntree.toUpperCase();
 
   // Création de l'objet utilisateur
   const utilisateur = { nom, prenom, sexe };
@@ -122,7 +180,15 @@ export function episode5() {
  * Demande un numéro de jour (1 à 7) et affiche le jour correspondant.
  */
 export function episode6() {
-  const numero = parseInt(prompt("Entrez le numéro d'un jour (1 = Lundi, ..., 7 = Dimanche) :") ?? "0");
+  const numeroEntree = demanderReponseValide(
+    "Entrez le numéro d'un jour (1 = Lundi, ..., 7 = Dimanche) :",
+    (valeur) => estEntier(valeur) && obtenirJour(Number(valeur)) !== null,
+    "Numéro invalide. Veuillez entrer un nombre entre 1 et 7."
+  );
+
+  if (numeroEntree === null) return;
+
+  const numero = Number(numeroEntree);
   const jour = obtenirJour(numero);
 
   if (jour) {
@@ -148,11 +214,13 @@ export function episode7() {
   while (continuer) {
     const entree = prompt("Entrez une note en Mathématiques (ou laissez vide pour terminer) :");
 
-    if (entree === null || entree.trim() === "") {
+    if (entree === null) {
+      return;
+    } else if (entree.trim() === "") {
       continuer = false;
     } else {
-      const note = parseFloat(entree);
-      if (!isNaN(note) && note >= 0 && note <= 20) {
+      const note = Number(entree);
+      if (estNote(entree)) {
         notes.push(note);
       } else {
         alert("Note invalide. Veuillez entrer un nombre entre 0 et 20.");
@@ -184,11 +252,20 @@ export function episode8() {
   while (continuer) {
     const nom = prompt("Nom de l'élève (ou laissez vide pour terminer) :");
 
-    if (nom === null || nom.trim() === "") {
+    if (nom === null) {
+      return;
+    } else if (nom.trim() === "") {
       continuer = false;
     } else {
-      const moyenneEntree = prompt(`Moyenne de ${nom} :`);
-      const moyenne = parseFloat(moyenneEntree ?? "0");
+      const moyenneEntree = demanderReponseValide(
+        `Moyenne de ${nom} :`,
+        estNote,
+        "Moyenne invalide. Veuillez entrer un nombre entre 0 et 20."
+      );
+
+      if (moyenneEntree === null) return;
+
+      const moyenne = Number(moyenneEntree);
       eleves.push({ nom, moyenne });
     }
   }
@@ -217,7 +294,15 @@ export function episode8() {
  * Demande un nombre et affiche sa table de multiplication en console.
  */
 export function episode9() {
-  const nombre = parseInt(prompt("Entrez un nombre pour afficher sa table de multiplication :") ?? "0");
+  const nombreEntree = demanderReponseValide(
+    "Entrez un nombre pour afficher sa table de multiplication :",
+    estNombre,
+    "Erreur : veuillez entrer un nombre valide."
+  );
+
+  if (nombreEntree === null) return;
+
+  const nombre = Number(nombreEntree);
   afficherTableMultiplication(nombre);
 }
 
@@ -229,7 +314,15 @@ export function episode9() {
  * Demande un nombre et affiche s'il est pair ou impair.
  */
 export function episode10() {
-  const nombre = parseInt(prompt("Entrez un nombre :") ?? "0");
+  const nombreEntree = demanderReponseValide(
+    "Entrez un nombre entier :",
+    estEntier,
+    "Erreur : veuillez entrer un nombre entier valide."
+  );
+
+  if (nombreEntree === null) return;
+
+  const nombre = Number(nombreEntree);
   const resultat = estPair(nombre) ? "pair" : "impair";
   alert(`Le nombre ${nombre} est ${resultat}.`);
 }
@@ -244,49 +337,63 @@ export function episode10() {
  */
 export function episode11() {
   // --- Boss Ep.1 : Validation e-mail ---
-  const email = prompt("[Boss Ep.1] Entrez votre adresse e-mail :") ?? "";
-  if (validerEmail(email)) {
-    alert(`E-mail valide : ${email}`);
-  } else {
-    alert(`Erreur : "${email}" n'est pas une adresse e-mail valide.`);
-  }
+  const email = demanderReponseValide(
+    "[Boss Ep.1] Entrez votre adresse e-mail :",
+    validerEmail,
+    (valeur) => `Erreur : "${valeur}" n'est pas une adresse e-mail valide.`
+  );
+
+  if (email === null) return;
+
+  alert(`E-mail valide : ${email}`);
 
   // --- Boss Ep.2 : Validation mot de passe ---
-  const motDePasse = prompt("[Boss Ep.2] Choisissez un mot de passe :") ?? "";
-  const { valide, erreurs } = validerMotDePasse(motDePasse);
-  if (valide) {
-    alert("Mot de passe valide !");
-  } else {
-    alert("Mot de passe invalide :\n" + erreurs.join("\n"));
-  }
+  const motDePasse = demanderReponseValide(
+    "[Boss Ep.2] Choisissez un mot de passe :",
+    (valeur) => validerMotDePasse(valeur).valide,
+    (valeur) => "Mot de passe invalide :\n" + validerMotDePasse(valeur).erreurs.join("\n")
+  );
+
+  if (motDePasse === null) return;
+
+  alert("Mot de passe valide !");
 
   // --- Boss Ep.4 : Validation date de naissance ---
-  const date = prompt("[Boss Ep.4] Entrez votre date de naissance (JJ/MM/AAAA) :") ?? "";
-  if (validerDateNaissance(date)) {
-    alert(`Date de naissance valide : ${date}`);
-  } else {
-    alert(`Erreur : "${date}" n'est pas au format JJ/MM/AAAA.`);
-  }
+  const date = demanderReponseValide(
+    "[Boss Ep.4] Entrez votre date de naissance (JJ/MM/AAAA) :",
+    validerDateNaissance,
+    (valeur) => `Erreur : "${valeur}" n'est pas au format JJ/MM/AAAA.`
+  );
+
+  if (date === null) return;
+
+  alert(`Date de naissance valide : ${date}`);
 
   // --- Boss Ep.6 : Jour de la semaine ---
-  const numero = parseInt(prompt("[Boss Ep.6] Entrez le numéro d'un jour (1 à 7) :") ?? "0");
+  const numeroEntree = demanderReponseValide(
+    "[Boss Ep.6] Entrez le numéro d'un jour (1 à 7) :",
+    (valeur) => estEntier(valeur) && obtenirJour(Number(valeur)) !== null,
+    "Numéro invalide. Veuillez entrer un nombre entre 1 et 7."
+  );
+
+  if (numeroEntree === null) return;
+
+  const numero = Number(numeroEntree);
   const jour = obtenirJour(numero);
-  if (jour) {
-    alert(`Le jour numéro ${numero} est : ${jour}`);
-  } else {
-    alert("Numéro invalide. Veuillez entrer un nombre entre 1 et 7.");
-  }
+  alert(`Le jour numéro ${numero} est : ${jour}`);
 
   // --- Boss Ep.7 : Moyenne depuis un tableau de notes ---
   const notes = [];
   let continuer = true;
   while (continuer) {
     const entree = prompt("[Boss Ep.7] Entrez une note (ou laissez vide pour terminer) :");
-    if (entree === null || entree.trim() === "") {
+    if (entree === null) {
+      return;
+    } else if (entree.trim() === "") {
       continuer = false;
     } else {
-      const note = parseFloat(entree);
-      if (!isNaN(note) && note >= 0 && note <= 20) {
+      const note = Number(entree);
+      if (estNote(entree)) {
         notes.push(note);
       } else {
         alert("Note invalide. Veuillez entrer un nombre entre 0 et 20.");
